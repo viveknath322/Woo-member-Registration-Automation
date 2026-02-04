@@ -27,6 +27,27 @@ add_filter('woocommerce_add_cart_item_data', function ($data, $product_id) {
 }, 10, 2);
 
 /**
+ * Ensure Trusted Partner plan is added alongside registration product.
+ */
+add_action('woocommerce_add_to_cart', function ($cart_item_key, $product_id) {
+    if (!has_term('ssc-member-registration', 'product_cat', $product_id)) {
+        return;
+    }
+
+    $plan_product_id = mr_get_trusted_partner_plan_id();
+    if (!$plan_product_id || !function_exists('WC') || !WC()->cart) {
+        return;
+    }
+
+    $plan_cart_id = WC()->cart->generate_cart_id($plan_product_id);
+    if (!WC()->cart->find_product_in_cart($plan_cart_id)) {
+        WC()->cart->add_to_cart($plan_product_id);
+    }
+
+    mr_set_trusted_partner_plan_id(0);
+}, 10, 2);
+
+/**
  * Save cart data to order item metadata
  */
 add_action('woocommerce_checkout_create_order_line_item', function ($item, $key, $values) {

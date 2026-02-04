@@ -121,6 +121,10 @@ add_action('woocommerce_add_cart_item_data', function($cart_item_data) {
 add_filter('woocommerce_add_to_cart_redirect', function($url) {
     if (isset($_REQUEST['add-to-cart'])) {
         $product_id = absint($_REQUEST['add-to-cart']);
+        if (mr_is_trusted_partner_plan($product_id)) {
+            mr_set_trusted_partner_plan_id($product_id);
+            return home_url('/register/');
+        }
         if (has_term('ssc-member-registration', 'product_cat', $product_id)) {
             return wc_get_checkout_url();
         }
