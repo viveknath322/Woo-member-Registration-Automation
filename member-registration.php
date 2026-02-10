@@ -22,6 +22,30 @@ function mr_is_ssc_member_product() {
 }
 
 /**
+ * Check if a product is a Trusted Partner plan.
+ */
+function mr_is_trusted_partner_plan($product_id) {
+    return $product_id ? has_term('memberships', 'product_cat', $product_id) : false;
+}
+
+/**
+ * Get/set Trusted Partner plan product ID in session.
+ */
+function mr_get_trusted_partner_plan_id() {
+    if (!function_exists('WC') || !WC()->session) {
+        return 0;
+    }
+    return (int) WC()->session->get('mr_trusted_partner_plan_id', 0);
+}
+
+function mr_set_trusted_partner_plan_id($product_id) {
+    if (!function_exists('WC') || !WC()->session) {
+        return;
+    }
+    WC()->session->set('mr_trusted_partner_plan_id', (int) $product_id);
+}
+
+/**
  * Load CSS Assets
  */
 add_action('wp_enqueue_scripts', function() {
